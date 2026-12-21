@@ -11,7 +11,7 @@ async function botRequest(path: string, init: RequestInit = {}) {
   });
   const text = await response.text();
   const data = text ? (() => { try { return JSON.parse(text); } catch { return { message: text }; } })() : null;
-  if (!response.ok) throw new Error(data?.message || `Bot API returned ${response.status}`);
+  if (!response.ok) throw new Error(data?.error || data?.message || `Bot API returned ${response.status}`);
   return data;
 }
 
@@ -22,12 +22,13 @@ export async function getBotGuilds(): Promise<any[]> {
 }
 
 export async function getGuildSettings(guildId: string) {
-  return botRequest(`/api/v1/guilds/${encodeURIComponent(guildId)}/settings`);
+  const data = await botRequest(`/api/v1/guilds/${encodeURIComponent(guildId)}/settings`);
+  return data?.settings || {};
 }
 
 export async function patchGuildSettings(guildId: string, settings: Record<string, unknown>) {
   return botRequest(`/api/v1/guilds/${encodeURIComponent(guildId)}/settings`, {
     method: "PATCH",
-    body: JSON.stringify(settings)
+    body: JSON.stringify({ settings })
   });
 }

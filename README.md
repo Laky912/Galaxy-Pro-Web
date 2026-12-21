@@ -1,56 +1,60 @@
 # Galaxy Pro Web
 
-Dashboard y sitio público de Galaxy Pro, separado del proceso Python del bot.
+Sitio público y dashboard estático de Galaxy Pro.
 
-## Stack
-- Next.js App Router
-- React + TypeScript
-- Netlify para despliegue
-- Discord OAuth2 para iniciar sesión
-- API privada del bot para leer y guardar ajustes
+## Publicación
 
-## Desarrollo
-```bash
-npm install
-cp .env.example .env.local
-npm run dev
-```
+- Hosting: GitHub Pages.
+- Rama: `github-pages`.
+- Carpeta publicada: `site/`.
+- Sitio: https://laky912.github.io/Galaxy-Pro-Web/
+- Dashboard: https://laky912.github.io/Galaxy-Pro-Web/dashboard.html
 
-## Variables de entorno
+El workflow `.github/workflows/pages.yml` publica los archivos de `site/` automáticamente cuando hay cambios en esa carpeta.
 
-Configura estas variables en Netlify (Site configuration → Environment variables):
+## Backend
 
-| Variable | Uso |
+La web se conecta a la API que ejecuta el bot en Bot-Hosting:
+
+`https://galaxy-pro.apps.bot-hosting.cloud`
+
+La autenticación OAuth2, las sesiones y la comprobación de permisos de Discord se ejecutan en el backend Python. El navegador nunca recibe `DASHBOARD_API_TOKEN` ni `DISCORD_CLIENT_SECRET`.
+
+## Configuración de Bot-Hosting
+
+Define estas variables en el servicio del bot:
+
+| Variable | Valor |
 |---|---|
-| `DISCORD_CLIENT_ID` | Application ID de Discord |
-| `DISCORD_CLIENT_SECRET` | OAuth2 Client Secret |
-| `DISCORD_REDIRECT_URI` | URL exacta terminada en `/api/auth/callback` |
-| `SESSION_SECRET` | Secreto aleatorio de 32+ caracteres |
-| `BOT_API_URL` | URL pública HTTPS de la API HTTP del bot |
-| `DASHBOARD_API_TOKEN` | Debe coincidir con el secreto configurado en Bot-Hosting |
-| `NEXT_PUBLIC_BOT_CLIENT_ID` | Application ID público usado para crear el enlace de invitación |
-| `NEXT_PUBLIC_SUPPORT_URL` | Invitación del servidor de soporte |
+| `DISCORD_CLIENT_ID` | Application ID de tu aplicación de Discord |
+| `DISCORD_CLIENT_SECRET` | OAuth2 Client Secret privado |
+| `DISCORD_REDIRECT_URI` | `https://galaxy-pro.apps.bot-hosting.cloud/api/auth/callback` |
+| `DASHBOARD_FRONTEND_URL` | `https://laky912.github.io/Galaxy-Pro-Web/dashboard.html` |
+| `DASHBOARD_FRONTEND_ORIGIN` | `https://laky912.github.io` |
 
-No configures `DISCORD_TOKEN` ni el token del bot en el frontend. El token del bot permanece únicamente en Bot-Hosting. Nunca publiques archivos `.env`.
+Conserva también las variables existentes del bot: `DISCORD_TOKEN`, `DATABASE_PATH`, `DASHBOARD_API_PORT` y `DASHBOARD_API_TOKEN` si ya las utilizas. El almacenamiento de `DATABASE_PATH` debe ser persistente.
 
-## Discord OAuth2
-En Discord Developer Portal → OAuth2 añade como Redirect URI la URL exacta de `DISCORD_REDIRECT_URI`, por ejemplo:
-`https://TU-SITIO.netlify.app/api/auth/callback`
+## Discord Developer Portal
 
-El login solicita `identify guilds`. El servidor verifica que el usuario sea propietario o tenga permiso Manage Server/Administrator antes de exponer ajustes.
+En la misma aplicación de Discord del bot, abre OAuth2 → Redirects y añade:
 
-## Netlify
-- Build command: `npm run build`
-- El plugin oficial `@netlify/plugin-nextjs` gestiona el runtime de Next.js.
-- Añade las variables de entorno antes de probar login y dashboard.
+`https://galaxy-pro.apps.bot-hosting.cloud/api/auth/callback`
 
-## Integración con el bot
-La web consume:
-- `GET /api/v1/guilds`
-- `GET /api/v1/guilds/:guildId/settings`
-- `PATCH /api/v1/guilds/:guildId/settings`
+El dashboard solicita los scopes `identify` y `guilds`. Solo permite administrar servidores donde la cuenta tenga permiso de Administrador o Gestionar servidor y donde Galaxy Pro ya esté instalado.
 
-El PATCH de la API Python espera `{ "settings": { ... } }`. La web valida permisos de Discord y que el bot esté dentro del servidor antes de reenviar los cambios.
+## API del dashboard
 
-## Estado
-La página Premium muestra el plan de $1 USD/mes como información. No hay cobros habilitados ni se debe anunciar una suscripción activa hasta integrar y verificar un proveedor de pagos.
+- `GET /health`
+- `GET /api/auth/login`
+- `GET /api/auth/callback`
+- `GET /api/auth/me`
+- `POST /api/auth/logout`
+- `GET /api/dashboard/guilds`
+- `GET /api/dashboard/guilds/{guild_id}/settings`
+- `PATCH /api/dashboard/guilds/{guild_id}/settings`
+
+Las rutas heredadas `/api/v1/*` siguen usando `Authorization: Bearer DASHBOARD_API_TOKEN` para integraciones privadas.
+
+## Nota
+
+El dashboard actual permite configurar los ajustes que acepta la API del bot. Las demás páginas y sistemas de la app Next.js original siguen en el código fuente, pero no forman parte del sitio estático publicado en GitHub Pages.

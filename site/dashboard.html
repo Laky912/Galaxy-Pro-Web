@@ -169,11 +169,11 @@
     ["embed_color","Color de embeds","Ejemplo: #8B5CF6"]
   ];
   const switches = [
-    ["automod_enabled","Activar AutoMod"],["automod_words","Filtrar palabras"],
-    ["automod_invites","Bloquear invitaciones"],["automod_links","Bloquear enlaces"],
-    ["invites_enabled","Seguimiento de invitaciones"],["levels_enabled","Sistema de niveles"],
-    ["economy_enabled","Economía"],["games_enabled","Minijuegos"],
-    ["ticket_ping_staff","Mencionar al equipo en tickets"]
+    ["automod_enabled","Activar AutoMod",false],["automod_words_enabled","Filtrar palabras",true],
+    ["automod_invites","Bloquear invitaciones",false],["automod_links","Bloquear enlaces",false],
+    ["invites_enabled","Seguimiento de invitaciones",true],["levels_enabled","Sistema de niveles",false],
+    ["economy_enabled","Economía",true],["games_enabled","Minijuegos",true],
+    ["ticket_ping_staff","Mencionar al equipo en tickets",true]
   ];
   function renderEditor(){
     const normal = textFields.map(function(field){
@@ -184,7 +184,7 @@
         '<input id="setting_'+key+'" data-setting="'+key+'" value="'+esc(value)+'" placeholder="'+esc(field[2])+'">')+'</div>';
     }).join("");
     const toggles = switches.map(function(field){
-      const checked = Boolean(currentSettings[field[0]]);
+      const checked = currentSettings[field[0]] == null ? field[2] : Boolean(currentSettings[field[0]]);
       return '<label class="toggle"><input type="checkbox" data-setting="'+field[0]+'" '+(checked?"checked":"")+'><span>'+esc(field[1])+'</span></label>';
     }).join("");
     $("visualEditor").innerHTML = '<h3 class="group-title" style="margin-top:0;padding-top:0;border:0">Canales, mensajes y roles</h3><div class="fields">'+normal+'</div><h3 class="group-title">Módulos</h3><div class="toggle-grid">'+toggles+'</div>';

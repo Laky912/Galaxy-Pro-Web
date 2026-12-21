@@ -124,7 +124,7 @@
         const icon = g.icon ? '<img alt="" src="https://cdn.discordapp.com/icons/'+encodeURIComponent(g.id)+'/'+encodeURIComponent(g.icon)+'.png?size=96">' : esc((g.name || "S").slice(0,1).toUpperCase());
         const action = g.botInstalled
           ? '<button class="btn primary" data-manage="'+esc(g.id)+'">Administrar →</button>'
-          : (botClientId ? '<a class="btn" href="https://discord.com/oauth2/authorize?client_id='+encodeURIComponent(botClientId)+'&scope=bot%20applications.commands&permissions=0&guild_id='+encodeURIComponent(g.id)+'&disable_guild_select=true" target="_blank" rel="noreferrer">Añadir bot ↗</a>' : '<span class="muted" style="font-size:10px">Bot no instalado</span>');
+          : (botClientId ? '<a class="btn" href="https://discord.com/oauth2/authorize?client_id='+encodeURIComponent(botClientId)+'&scope=bot%20applications.commands&permissions=1101927672918&guild_id='+encodeURIComponent(g.id)+'&disable_guild_select=true" target="_blank" rel="noreferrer">Añadir bot ↗</a>' : '<span class="muted" style="font-size:10px">Bot no instalado</span>');
         return '<article class="server"><div class="servericon">'+icon+'</div><div class="serverinfo"><h3>'+esc(g.name)+'</h3><p>'+(g.botInstalled?'<span class="statusdot"></span>Galaxy Pro conectado':'Galaxy Pro no está añadido')+'</p></div>'+action+'</article>';
       }).join("");
       document.querySelectorAll("[data-manage]").forEach(function(button){

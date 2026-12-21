@@ -2,9 +2,6 @@ name: Deploy Galaxy Pro to GitHub Pages
 on:
   push:
     branches: [github-pages]
-    paths:
-      - "site/**"
-      - ".github/workflows/pages.yml"
   workflow_dispatch:
 permissions:
   contents: read
